@@ -95,9 +95,66 @@ python manage.py runserver
 
 Abrir [http://127.0.0.1:8000/](http://127.0.0.1:8000/).
 
+## Instalación limpia en Linux y macOS
+
+Usá Bash o Zsh con Git y Python 3.12 o superior. Verificá que el comando `python3` apunte a esa versión con `python3 --version`. En Debian o Ubuntu, si la creación del entorno falla por falta de `ensurepip`, instalá el paquete de `venv` que corresponda a tu versión de Python, por ejemplo `python3-venv` para el Python predeterminado de la distribución.
+
+### 1. Clonar el repositorio
+
+```bash
+git clone https://github.com/mnoero23/mn8-portfolio-django.git
+cd mn8-portfolio-django
+```
+
+### 2. Crear y activar el entorno virtual
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+### 3. Instalar dependencias
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+### 4. Configurar variables de entorno
+
+```bash
+cp .env.example .env
+```
+
+Editá `.env` y reemplazá el valor de `SECRET_KEY` por una clave propia para el entorno local.
+
+### 5. Aplicar migraciones
+
+```bash
+python manage.py migrate
+```
+
+Este paso crea la base SQLite y carga los artículos iniciales.
+
+### 6. Crear un administrador
+
+```bash
+python manage.py createsuperuser
+```
+
+### 7. Ejecutar
+
+```bash
+python manage.py runserver
+```
+
+Abrir [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Para detener el servidor, presioná `Ctrl+C`.
+
 ## Verificación técnica
 
-```powershell
+Con el entorno virtual activo, ejecutá estos comandos en PowerShell, Bash o Zsh.
+
+```sh
 python manage.py check
 python manage.py makemigrations --check --dry-run
 python manage.py test -v 2
