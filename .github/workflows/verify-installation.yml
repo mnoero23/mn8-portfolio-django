@@ -1,0 +1,41 @@
+name: Verificar instalación en Linux y macOS
+on:
+  push:
+    branches: [verify/linux-macos-readme]
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Instalar y verificar el proyecto
+        shell: bash
+        env:
+          README_COMMIT: 5dc75079f6da06081ba6b1226d6ba2178b084355
+        run: |
+          git clone https://github.com/mnoero23/mn8-portfolio-django.git
+          cd mn8-portfolio-django
+          git checkout --detach "$README_COMMIT"
+          python3 --version
+          python3 -m venv venv
+          source venv/bin/activate
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          cp .env.example .env
+          python -c 'from pathlib import Path; from django.core.management.utils import get_random_secret_key; p = Path(".env"); p.write_text(p.read_text().replace("cambiar-por-una-clave-segura", get_random_secret_key()))'
+          python manage.py migrate
+          DJANGO_SUPERUSER_PASSWORD=$(python -c 'import secrets; print(secrets.token_urlsafe())') python manage.py createsuperuser --noinput --username smoke-test --email smoke@example.com
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+          python manage.py test -v 2
+          python manage.py runserver > "$RUNNER_TEMP/mn8-runserver.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/ -o /dev/null
